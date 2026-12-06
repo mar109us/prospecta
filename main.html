@@ -30,126 +30,204 @@
          id="globe"
          class="globe"></main>
 
-      <div class="sidebar">
-         <header class="logo">
-            <img
-               src="assets/logo.svg"
-               alt="Prospecta"
-               width="194"
-               height="40" />
-         </header>
+      <header class="logo">
+         <img
+            src="assets/logo.svg"
+            alt="Prospecta"
+            width="194"
+            height="40" />
+      </header>
 
-         <button
-            type="button"
-            id="panel-toggle"
-            class="panel-toggle"
-            aria-expanded="false"
-            aria-controls="resource-panel">
-            layers
-         </button>
+      <p
+         id="error"
+         class="error"
+         role="alert"
+         hidden></p>
 
-         <aside
-            id="resource-panel"
-            class="panel panel--resources">
-            <section class="panel__search">
-               <button
-                  type="button"
-                  id="search-button"
-                  class="panel__button">
-                  search
-               </button>
-               <p
-                  id="search-status"
-                  class="panel__status"
-                  aria-live="polite"></p>
-            </section>
-            <section
-               id="resources-category"
-               class="panel__category">
-               <div
-                  id="resource-options"
-                  class="panel__options"></div>
-               <button
-                  type="button"
-                  id="clear-resources"
-                  class="panel__clear">
-                  clear
-               </button>
-            </section>
-            <p
-               id="error"
-               class="panel__error"
-               role="alert"
-               hidden></p>
-         </aside>
+      <div class="bottom">
+         <div class="shell-window">
+            <div
+               id="shell"
+               class="shell is-closed">
+               <section
+                  id="layers-card"
+                  class="card card--layers"
+                  aria-label="Layers">
+                  <fieldset class="layers__group">
+                     <legend class="layers__heading">resource</legend>
+                     <div
+                        id="resource-options"
+                        class="layers__grid"></div>
+                  </fieldset>
+                  <fieldset class="layers__group">
+                     <legend class="layers__heading">condition</legend>
+                     <div class="layers__grid">
+                        <div class="toggle">
+                           <input
+                              type="checkbox"
+                              id="flat-toggle" />
+                           <label for="flat-toggle">flat</label>
+                        </div>
+                        <div class="toggle">
+                           <input
+                              type="checkbox"
+                              id="slope-dots-toggle" />
+                           <label for="slope-dots-toggle">slope</label>
+                        </div>
+                        <div class="toggle">
+                           <input
+                              type="checkbox"
+                              id="sunlight-toggle" />
+                           <label for="sunlight-toggle">sunlight</label>
+                        </div>
+                     </div>
+                  </fieldset>
+                  <div class="layers__actions">
+                     <button
+                        type="button"
+                        id="search-button"
+                        class="button button--go layers__find">
+                        find sites
+                     </button>
+                     <button
+                        type="button"
+                        id="clear-resources"
+                        class="button button--stop layers__clear">
+                        clear
+                     </button>
+                  </div>
+                  <div class="layers__footer">
+                     <p
+                        id="search-status"
+                        class="layers__status"
+                        aria-live="polite"></p>
+                  </div>
+               </section>
 
-         <aside class="panel panel--terrain">
-            <section
-               id="terrain-category"
-               class="panel__category">
-               <div class="panel__row">
-                  <div class="panel__layer">
-                     <div
-                        id="flat-legend"
-                        class="legend"></div>
-                     <div class="panel__option">
-                        <input
-                           type="checkbox"
-                           id="flat-toggle" />
-                        <label for="flat-toggle">
-                           <span class="panel__swatch"></span>
-                           <span>Flat</span>
-                        </label>
-                     </div>
-                  </div>
-                  <div class="panel__layer">
-                     <div
-                        id="slope-dots-legend"
-                        class="legend"></div>
-                     <div class="panel__option">
-                        <input
-                           type="checkbox"
-                           id="slope-dots-toggle" />
-                        <label for="slope-dots-toggle">
-                           <span class="panel__swatch"></span>
-                           <span>Slope</span>
-                        </label>
-                     </div>
-                  </div>
-                  <div class="panel__layer">
-                     <div
-                        id="sunlight-legend"
-                        class="legend"></div>
-                     <div class="panel__option">
-                        <input
-                           type="checkbox"
-                           id="sunlight-toggle" />
-                        <label for="sunlight-toggle">
-                           <span class="panel__swatch"></span>
-                           <span>Sunlight</span>
-                        </label>
-                     </div>
-                  </div>
-               </div>
-            </section>
-         </aside>
+               <section
+                  id="sites-card"
+                  class="card card--sites"
+                  aria-label="Landing sites">
+                  <p
+                     id="sites-empty"
+                     class="sites__empty">
+                     no sites yet. tick resources in layers, then press find sites
+                  </p>
+                  <div
+                     id="search-result-cards"
+                     class="sites__strip"></div>
+                  <div
+                     id="site-dots"
+                     class="sites__dots"
+                     aria-hidden="true"></div>
+               </section>
+            </div>
+         </div>
+
+         <nav
+            class="dock"
+            aria-label="Main controls">
+            <button
+               type="button"
+               id="layers-button"
+               class="dock__button"
+               aria-expanded="false"
+               aria-controls="layers-card">
+               layers
+            </button>
+            <button
+               type="button"
+               id="sites-button"
+               class="dock__button"
+               aria-expanded="false"
+               aria-controls="sites-card">
+               sites
+            </button>
+         </nav>
       </div>
 
       <button
          type="button"
-         id="walk-button"
-         class="walk-button"
-         disabled>
-         walk
+         id="walk-exit"
+         class="walk-exit">
+         exit
       </button>
 
-      <aside
-         id="search-results"
-         class="results"
-         hidden>
-         <div
-            id="search-result-cards"
-            class="results__cards"></div>
-      </aside>
+      <!-- The engraved look of the big site numbers, copied from the mockup.
+           It darkens the inside top-left edge of each digit and lightens
+           the inside bottom-right edge. style.css uses it as
+           filter: url(#rank-inset). -->
+      <svg
+         class="filters"
+         aria-hidden="true">
+         <defs>
+            <filter
+               id="rank-inset"
+               x="-25%"
+               y="-25%"
+               width="150%"
+               height="150%"
+               color-interpolation-filters="sRGB">
+               <feComponentTransfer
+                  in="SourceAlpha"
+                  result="outside">
+                  <feFuncA
+                     type="table"
+                     tableValues="1 0" />
+               </feComponentTransfer>
+               <feOffset
+                  in="outside"
+                  dx="3"
+                  dy="3"
+                  result="shadowShape" />
+               <feGaussianBlur
+                  in="shadowShape"
+                  stdDeviation="2.5"
+                  result="shadowBlur" />
+               <feFlood
+                  flood-color="#000000"
+                  flood-opacity="0.85"
+                  result="shadowColour" />
+               <feComposite
+                  in="shadowColour"
+                  in2="shadowBlur"
+                  operator="in"
+                  result="shadow" />
+               <feComposite
+                  in="shadow"
+                  in2="SourceAlpha"
+                  operator="in"
+                  result="innerShadow" />
+               <feOffset
+                  in="outside"
+                  dx="-3"
+                  dy="-3"
+                  result="lightShape" />
+               <feGaussianBlur
+                  in="lightShape"
+                  stdDeviation="2.5"
+                  result="lightBlur" />
+               <feFlood
+                  flood-color="#F2F1EC"
+                  flood-opacity="0.1"
+                  result="lightColour" />
+               <feComposite
+                  in="lightColour"
+                  in2="lightBlur"
+                  operator="in"
+                  result="light" />
+               <feComposite
+                  in="light"
+                  in2="SourceAlpha"
+                  operator="in"
+                  result="innerLight" />
+               <feMerge>
+                  <feMergeNode in="SourceGraphic" />
+                  <feMergeNode in="innerShadow" />
+                  <feMergeNode in="innerLight" />
+               </feMerge>
+            </filter>
+         </defs>
+      </svg>
    </body>
 </html>

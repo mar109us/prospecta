@@ -1,121 +1,419 @@
+/* ---------- variables ---------- */
+
+:root {
+  --ink: #f2f1ec;
+  --ink-strong: color-mix(in srgb, var(--ink) 80%, transparent);
+  --ink-button: color-mix(in srgb, var(--ink) 62%, transparent);
+  --ink-soft: color-mix(in srgb, var(--ink) 55%, transparent);
+  --ink-faint: color-mix(in srgb, var(--ink) 38%, transparent);
+  --ink-off: color-mix(in srgb, var(--ink) 22%, transparent);
+
+  --surface: rgba(14, 14, 16, 0.9);
+  --surface-dock: #1a1a1d;
+  --surface-raised: color-mix(in srgb, var(--ink) 7%, transparent);
+  --surface-site: color-mix(in srgb, var(--ink) 5%, transparent);
+  --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 25%, transparent);
+
+  --go: #7cb342;
+  --stop: #b7410e;
+  --active: #e0b000;
+  --tint: 16%;
+  --engraved: #202021;
+
+  /* Raised and pressed looks. The three lists have the same layers in the
+     same order, some of them invisible, so the browser can fade from one
+     look to another. */
+  --shadow-raised:
+    0 2px 4px rgba(0, 0, 0, 0.45),
+    0 6px 14px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(242, 241, 236, 0.12),
+    inset 0 2px 2px rgba(0, 0, 0, 0),
+    inset 0 5px 9px rgba(0, 0, 0, 0),
+    inset 0 -1px 0 rgba(242, 241, 236, 0),
+    inset 0 -4px 8px rgba(242, 241, 236, 0);
+  --shadow-pressed:
+    0 2px 4px rgba(0, 0, 0, 0),
+    0 6px 14px rgba(0, 0, 0, 0),
+    inset 0 1px 0 rgba(242, 241, 236, 0),
+    inset 0 2px 2px rgba(0, 0, 0, 0.6),
+    inset 0 5px 9px rgba(0, 0, 0, 0.45),
+    inset 0 -1px 0 rgba(242, 241, 236, 0.1),
+    inset 0 -4px 8px rgba(242, 241, 236, 0);
+  --shadow-pressed-deep:
+    0 2px 4px rgba(0, 0, 0, 0),
+    0 6px 14px rgba(0, 0, 0, 0),
+    inset 0 1px 0 rgba(242, 241, 236, 0),
+    inset 0 2px 2px rgba(0, 0, 0, 0.9),
+    inset 0 6px 10px rgba(0, 0, 0, 0.75),
+    inset 0 -1px 0 rgba(242, 241, 236, 0.14),
+    inset 0 -4px 8px rgba(242, 241, 236, 0.1);
+
+  --radius-card: 0.875rem;
+  --radius-control: 0.5rem;
+  --control-height: 2.25rem;
+  --toggle-width: 8.75rem;
+  --toggle-gap: 0.25rem;
+  --layers-width: 37.5rem;
+  --sites-width: 56rem;
+  --site-width: 17.5rem;
+  --chip-width: 1.16rem;
+
+  --time-tap: 0.12s;
+  --time-press: 0.2s;
+  --time-fade-out: 0.25s;
+  --time-fade-in: 0.35s;
+  --time-morph: 0.5s;
+  --time-slide: 1s;
+  --time-light-up: 1s;
+}
+
+/* People who ask their system for less motion get none: every time
+   becomes zero, so every change is instant. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --time-tap: 0s;
+    --time-press: 0s;
+    --time-fade-out: 0s;
+    --time-fade-in: 0s;
+    --time-morph: 0s;
+    --time-slide: 0s;
+    --time-light-up: 0s;
+  }
+}
+
+/* ---------- base ---------- */
+
 * {
   box-sizing: border-box;
 }
 
 /* 1rem follows the window height, so the UI keeps the same share of the
-   screen at any browser zoom or display scaling. */
+   screen at any browser zoom, but text never gets smaller than 14px or
+   larger than 18px. */
 html {
-  font-size: max(8px, 1.7vh);
+  font-size: clamp(14px, 1.7vh, 18px);
 }
 
 body {
   margin: 0;
   overflow: hidden;
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  line-height: 1.3;
   background: black;
 }
 
+/* dvh is the height that is really visible on a phone, where the address
+   bar comes and goes. The vh line is for browsers that do not know dvh. */
 .globe {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
 }
 
 .globe canvas {
   display: block;
 }
 
-.sidebar {
+/* ---------- logo and error line ---------- */
+
+.logo {
   position: absolute;
   z-index: 2;
-  top: 1rem;
+  top: 0.6rem;
+  left: 1.25rem;
+  line-height: 0;
+  user-select: none;
+}
+
+.logo img {
+  width: auto;
+  height: 2.7rem;
+}
+
+.error {
+  position: absolute;
+  z-index: 2;
+  top: 3.9rem;
+  left: 1.25rem;
+  max-width: 24rem;
+  margin: 0;
+  padding: 0.35rem 0.85rem;
+  color: var(--ink-strong);
+  font-size: 0.8125rem;
+  background: color-mix(in srgb, var(--stop) var(--tint), var(--surface));
+  border-radius: var(--radius-control);
+}
+
+/* ---------- button ---------- */
+
+.button {
+  min-height: var(--control-height);
+  padding: 0 1rem;
+  color: var(--ink-button);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: var(--surface-raised);
+  border: 0;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-raised);
+  cursor: pointer;
+}
+
+.button--go {
+  background: color-mix(in srgb, var(--go) var(--tint), transparent);
+}
+
+.button--stop {
+  background: color-mix(in srgb, var(--stop) var(--tint), transparent);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.button,
+.toggle label,
+.dock__button {
+  transition:
+    box-shadow var(--time-press) ease-out,
+    background-color var(--time-press) ease-out,
+    color var(--time-press) ease-out,
+    transform var(--time-tap) ease-out;
+}
+
+.button:active,
+.toggle label:active,
+.dock__button:active {
+  transform: scale(0.97);
+}
+
+/* A soft band of light drifts across the go buttons. isolation makes the
+   button its own layer, so z-index: -1 puts the band behind the text but
+   in front of the button's background. */
+.button--go {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.button--go::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(105deg, transparent, color-mix(in srgb, var(--ink) 5%, transparent), transparent);
+  animation: shine 5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.button--go:disabled::before {
+  opacity: 0;
+}
+
+@keyframes shine {
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button--go::before {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ---------- bottom: the shell with the cards, then the dock ---------- */
+
+/* The box spans the window but lets clicks through, so the Moon stays
+   draggable around the card. The shell and the dock switch clicks back on. */
+.bottom {
+  position: absolute;
+  z-index: 2;
+  right: 1rem;
   bottom: 1rem;
   left: 1rem;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.5rem;
   pointer-events: none;
 }
 
-.logo {
-  flex-shrink: 0;
-  width: 18.75rem;
-  padding: 0 1rem;
-  line-height: 0;
-  user-select: none;
+.dock {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background: var(--surface-dock);
+  border: 1px solid var(--line);
+  border-radius: 999px;
   pointer-events: auto;
 }
 
-.logo img {
-  width: 100%;
-  height: auto;
-}
-
-.panel-toggle {
-  display: none;
-  padding: 0.375rem 0.625rem;
-  color: white;
-  font-family: system-ui, sans-serif;
-  background: #2f6f3e;
-  border: 1px solid #41ab5d;
-  border-radius: 0.25rem;
+.dock__button {
+  min-height: 2.5rem;
+  padding: 0 1.25rem;
+  color: var(--ink-faint);
+  font: inherit;
   font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
   cursor: pointer;
-  pointer-events: auto;
 }
 
-.panel {
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  width: 18.75rem;
-  padding: 0.75rem 1rem;
-  color: white;
-  font-family: system-ui, sans-serif;
-  background: rgba(20, 20, 20, 0.8);
-  border-radius: 0.5rem;
-  pointer-events: auto;
+.dock__button[aria-expanded="true"] {
+  color: var(--ink-button);
+  background: color-mix(in srgb, var(--active) var(--tint), transparent);
+  box-shadow: var(--shadow-pressed-deep);
 }
 
-.panel--terrain {
-  flex-shrink: 0;
-  width: 45rem;
-  max-width: calc(100vw - 2rem);
-  margin-top: auto;
+.dock__button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
-.panel__row {
-  display: flex;
-  align-items: flex-end;
-  gap: 1.5rem;
+/* The window cuts off whatever sticks out of it. A closed shell is pushed
+   down by its own height, so all of it is cut off: it seems to slide into
+   the dock. overflow: clip is like hidden, but the box can never scroll. */
+.shell-window {
+  max-width: 100%;
+  overflow: clip;
+  border-radius: var(--radius-card);
 }
 
-.panel__row .panel__layer {
-  flex: 1;
-}
-
-.panel__layer {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.panel__layer:not(:has(input:checked)) .legend {
-  display: none;
-}
-
-.panel__options {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.panel__option {
+/* An inset shadow without blur draws a line like a border but takes no
+   space, so a card inside keeps the shell's full width. An outline looks
+   the same, but the browser redraws an outlined box on every frame while
+   something inside it animates, and that made the slide stutter. */
+.shell {
   position: relative;
-  display: flex;
+  width: var(--layers-width);
+  max-width: 100%;
+  overflow: clip;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: transform var(--time-slide) ease-in-out;
+  pointer-events: auto;
 }
 
-.panel__option input {
+.shell:has(.card--sites.is-open) {
+  width: var(--sites-width);
+}
+
+/* view/dock.js adds is-morphing only for a switch between two open cards,
+   so the size change is animated then, and instant when the shell opens. */
+.shell.is-morphing {
+  transition:
+    transform var(--time-slide) ease-in-out,
+    width var(--time-morph) ease-in-out,
+    height var(--time-morph) ease-in-out;
+}
+
+/* visibility waits until the slide has finished, then takes the hidden
+   shell out of reach of the keyboard and screen readers. */
+.shell.is-closed {
+  visibility: hidden;
+  transform: translateY(100%);
+  transition:
+    transform var(--time-slide) ease-in-out,
+    visibility 0s linear var(--time-slide);
+}
+
+/* Both cards sit in the bottom left corner of the shell, on top of each
+   other, so they do not push the shell to a size. view/dock.js gives the
+   shell the open card's height, because CSS cannot animate to "as tall
+   as the content". */
+.card {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--layers-width);
+  max-width: 100%;
+  max-height: 62vh;
+  padding: 0.875rem;
+  overflow: auto;
+  transition: opacity var(--time-fade-in) ease;
+}
+
+.card--sites {
+  width: var(--sites-width);
+  padding: 1rem;
+}
+
+.card:not(.is-open) {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+/* On a switch the old card fades out first, then the new one fades in. */
+.shell.is-morphing .card.is-open {
+  transition-delay: var(--time-fade-out);
+}
+
+.shell.is-morphing .card:not(.is-open) {
+  transition:
+    opacity var(--time-fade-out) ease,
+    visibility 0s linear var(--time-fade-out);
+}
+
+/* ---------- layers card ---------- */
+
+.card--layers {
+  gap: 0.5rem;
+  padding-bottom: 0;
+}
+
+.layers__group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.layers__group + .layers__group {
+  margin-top: 0.5rem;
+}
+
+.layers__heading {
+  padding: 0 0 0.5rem;
+  color: var(--ink-faint);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.layers__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--toggle-gap);
+}
+
+.toggle {
+  position: relative;
+  flex: 0 0 var(--toggle-width);
+}
+
+.toggle input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -124,205 +422,295 @@ body {
   pointer-events: none;
 }
 
-.panel__option label {
-  position: relative;
+.toggle label {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0 0.75rem 0 1rem;
-  overflow: hidden;
-  border-radius: 0.5rem;
+  min-height: var(--control-height);
+  padding: 0 0.85rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  text-transform: lowercase;
+  background: var(--surface-raised);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-raised);
   cursor: pointer;
   user-select: none;
 }
 
-.panel__option label:hover {
-  background: rgba(255, 255, 255, 0.07);
+.toggle input:checked + label {
+  color: var(--ink-strong);
+  background: color-mix(in srgb, var(--layer-colour) var(--tint), transparent);
+  box-shadow: var(--shadow-pressed);
 }
 
-.panel__option input:checked + label {
-  background: color-mix(in srgb, var(--layer-colour) 24%, transparent);
-}
-
-.panel__option input:checked + label:hover {
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)),
-    color-mix(in srgb, var(--layer-colour) 24%, transparent);
-}
-
-.panel__option input:checked + label::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 0.1875rem;
-  background: var(--layer-colour);
-}
-
-.panel__option input:focus-visible + label {
-  outline: 2px solid white;
+.toggle input:focus-visible + label {
+  outline: 2px solid var(--ink);
   outline-offset: -2px;
 }
 
-.panel__swatch {
-  flex-shrink: 0;
-  width: 0.875rem;
-  height: 0.875rem;
-  border-radius: 0.1875rem;
-  background: var(--layer-colour);
-  opacity: 0.35;
-}
-
-.panel__option input:checked + label .panel__swatch {
-  opacity: 1;
-}
-
-.panel__error {
-  max-width: 17.5rem;
-  margin: 0;
-  color: #ff8a80;
-}
-
-.panel__search {
+.layers__actions {
   display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  margin-bottom: 0.5rem;
-  max-width: 18.75rem;
+  gap: var(--toggle-gap);
+  margin-top: 1.86rem;
 }
 
-.panel__button {
-  padding: 0.375rem 0.625rem;
-  color: white;
-  font: inherit;
-  background: #2f6f3e;
-  border: 1px solid #41ab5d;
-  border-radius: 0.25rem;
-  cursor: pointer;
+.layers__find {
+  flex: 0 1 calc(var(--toggle-width) * 3 + var(--toggle-gap) * 2);
 }
 
-.panel__status:empty {
+.layers__clear {
+  flex: 0 1 var(--toggle-width);
+}
+
+/* The footer keeps its height when the status is empty, so the card does
+   not jump when a message appears. */
+.layers__footer {
+  display: flex;
+  align-items: center;
+  min-height: 2.34rem;
+}
+
+.layers__status {
+  flex: 1;
+  margin: 0;
+  padding: 0.24rem 0.6rem;
+  color: var(--ink-strong);
+  font-size: 0.6875rem;
+  text-align: center;
+  text-transform: lowercase;
+  background: color-mix(in srgb, var(--stop) var(--tint), transparent);
+  border-radius: 0.4rem;
+}
+
+.layers__status:empty {
   display: none;
 }
 
-.panel__status {
+/* The transition sits on the fading state only, so a message fades out
+   slowly but a new one appears at once. view/sitesCard.js sets the time. */
+.layers__status.is-fading {
+  opacity: 0;
+  transition: opacity var(--status-fade-time) ease;
+}
+
+/* ---------- sites card ---------- */
+
+.sites__empty {
   margin: 0;
+  padding: 0.25rem 0.5rem;
+  color: var(--ink-strong);
+  font-size: 0.875rem;
+}
+
+.sites__strip {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.site {
+  display: flex;
+  flex: 0 0 var(--site-width);
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.1rem;
+  color: var(--ink-soft);
+  background: var(--surface-site);
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  transition:
+    box-shadow var(--time-fade-out) ease-out,
+    color var(--time-fade-out) ease-out,
+    border-color var(--time-fade-out) ease-out;
+  cursor: pointer;
+}
+
+/* Auto margins centre the cards when they are narrower than the strip, and
+   become zero when they are wider, so no card is cut off on the left. */
+.site:first-child {
+  margin-left: auto;
+}
+
+.site:last-child {
+  margin-right: auto;
+}
+
+.site.is-selected {
+  color: var(--ink-strong);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-raised);
+}
+
+.site__select {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.site__select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* The filter is the <svg> at the end of main.html. It shades the inside
+   of each digit, so the number looks pressed into the card. */
+.site__rank {
+  flex: 0 0 auto;
+  margin-top: -0.2rem;
+  color: var(--engraved);
+  font-size: 3.5rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.85;
+  filter: url(#rank-inset);
+}
+
+.filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.site__facts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.site__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 0.8125rem;
 }
 
-.results {
+/* Slope and flat ground have no colour chip. The padding lines their text
+   up with the resource names above, and the margin sets them apart. */
+.site__row--ground {
+  padding-left: calc(var(--chip-width) + 0.5rem);
+}
+
+.site__row:not(.site__row--ground) + .site__row--ground {
+  margin-top: 0.75rem;
+}
+
+/* A mask hides the chip where the gradient is transparent: the first one
+   fades the chip out to the left, the second softens its top and bottom. */
+.site__chip {
+  flex: 0 0 auto;
+  width: var(--chip-width);
+  height: 0.65rem;
+  background: var(--layer-colour);
+  mask-image:
+    linear-gradient(to left, black, transparent 92%),
+    linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
+  mask-composite: intersect;
+}
+
+.site__label {
+  flex: 1;
+  text-transform: lowercase;
+}
+
+.site__value {
+  font-variant-numeric: tabular-nums;
+}
+
+.site__visit {
+  width: 100%;
+  transition:
+    box-shadow var(--time-light-up) ease-out,
+    background-color var(--time-light-up) ease-out,
+    color var(--time-light-up) ease-out,
+    transform var(--time-tap) ease-out;
+}
+
+/* A switched-off visit button lets clicks through to its card, so a click
+   there still selects the site. It goes dark faster than it lights up. */
+.site__visit:disabled {
+  color: var(--ink-off);
+  background: transparent;
+  box-shadow: var(--shadow-pressed);
+  transition:
+    box-shadow var(--time-fade-out) ease-out,
+    background-color var(--time-fade-out) ease-out,
+    color var(--time-fade-out) ease-out;
+  pointer-events: none;
+}
+
+/* Walking needs a keyboard and a mouse, so touch screens get no visit
+   button. */
+@media (hover: none) and (pointer: coarse) {
+  .site__visit {
+    display: none;
+  }
+}
+
+/* The dots only show on phones, where one card fills the strip. */
+.sites__dots {
+  display: none;
+}
+
+.sites__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 999px;
+  transition:
+    width var(--time-press) ease-out,
+    background-color var(--time-press) ease-out;
+}
+
+.sites__dot.is-current {
+  width: 1.7rem;
+  background: var(--ink);
+}
+
+/* ---------- walking ---------- */
+
+.walk-exit {
   position: absolute;
   z-index: 2;
   top: 1rem;
-  right: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  width: 16.25rem;
-  max-height: calc(100vh - 4.5rem);
-  padding: 0.75rem;
-  overflow-y: auto;
-  color: white;
-  font-family: system-ui, sans-serif;
-  background: rgba(20, 20, 20, 0.8);
-  border-radius: 0.5rem;
-}
-
-.results[hidden] {
+  right: 1.25rem;
   display: none;
-}
-
-.results__cards {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.result-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  padding: 0.5rem 0.625rem;
-  color: white;
+  min-height: 2.5rem;
+  padding: 0 1.5rem;
+  color: var(--ink);
   font: inherit;
-  font-size: 0.8125rem;
-  text-align: left;
-  background: color-mix(in srgb, var(--rank-colour) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--rank-colour) 45%, #555);
-  border-radius: 0.375rem;
+  font-size: 0.9375rem;
+  background: rgba(14, 14, 16, 0.86);
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 999px;
   cursor: pointer;
 }
 
-.result-card__badge {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.625rem;
-  height: 1.625rem;
-  color: black;
-  font-size: 0.9375rem;
-  font-weight: bold;
-  background: white;
-  border-radius: 50%;
+.walk-exit:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
-.result-card:hover {
-  border-color: #41ab5d;
+body.is-walking .walk-exit {
+  display: block;
 }
 
-.result-card__rank {
-  font-size: 1.125rem;
-  font-weight: bold;
-}
-
-.result-card__place {
-  font-weight: bold;
-}
-
-.result-card__score {
-  color: #aaa;
-}
-
-.panel__divider {
-  height: 0.25rem;
-}
-
-.legend {
-  display: flex;
-  align-items: center;
-  gap: 0.125rem;
-  margin: 0 0 0.25rem 2.5rem;
-  user-select: none;
-}
-
-.legend:empty {
+body.is-walking .logo,
+body.is-walking .bottom,
+body.is-walking .route-labels {
   display: none;
 }
 
-.legend__swatch {
-  width: 0.875rem;
-  height: 0.625rem;
-  border: 1px solid #666;
-}
-
-.legend__dot {
-  width: 0.5625rem;
-  height: 0.5625rem;
-  border-radius: 50%;
-}
-
-.legend__label {
-  margin-left: 0.375rem;
-  color: #bbb;
-  font-size: 0.6875rem;
-}
+/* ---------- route labels ---------- */
 
 .route-labels {
   position: absolute;
@@ -346,37 +734,7 @@ body {
   border-radius: 0.1875rem;
 }
 
-.panel__clear {
-  width: 100%;
-  margin-top: 2rem;
-  padding: 0.375rem 0.625rem;
-  color: #ddd;
-  font: inherit;
-  background: none;
-  border: 1px solid #555;
-  border-radius: 0.25rem;
-  cursor: pointer;
-}
-
-.walk-button {
-  position: absolute;
-  z-index: 2;
-  right: 1rem;
-  bottom: 1rem;
-  padding: 0.375rem 0.625rem;
-  color: white;
-  font-family: system-ui, sans-serif;
-  background: #2f6f3e;
-  border: 1px solid #41ab5d;
-  border-radius: 0.25rem;
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-
-.walk-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+/* ---------- debug ---------- */
 
 .debug-hud {
   position: absolute;
@@ -396,7 +754,7 @@ body {
 .debug-craters {
   position: absolute;
   z-index: 2;
-  right: 5.625rem;
+  right: 1rem;
   bottom: 1rem;
   display: flex;
   align-items: center;
@@ -409,49 +767,111 @@ body {
   border-radius: 0.25rem;
 }
 
+/* ---------- phone ---------- */
+
 @media (max-width: 800px) {
-  .sidebar {
-    right: 1rem;
+  .bottom {
+    right: 0.625rem;
+    bottom: 0.625rem;
+    left: 0.625rem;
   }
 
-  .logo {
-    width: 11.25rem;
-  }
-
-  .panel-toggle {
-    display: block;
-  }
-
-  .panel--resources {
-    display: none;
-    max-width: 100%;
-  }
-
-  .panel--resources.panel--open {
-    display: flex;
-  }
-
-  .panel--terrain {
+  .shell-window,
+  .shell,
+  .shell:has(.card--sites.is-open),
+  .card {
     width: 100%;
   }
 
-  .panel__row {
-    gap: 0.5rem;
+  .card--sites {
+    padding: 0.75rem;
   }
 
-  .legend {
-    margin-left: 0;
+  .dock {
+    align-self: stretch;
   }
 
-  .walk-button {
-    top: 1rem;
-    bottom: auto;
+  /* Fingers need about 44px to hit a control, whatever the text size. */
+  .dock__button {
+    flex: 1;
+    min-height: 48px;
   }
 
-  .results {
-    top: 3.5rem;
-    width: min(16.25rem, calc(100vw - 2rem));
-    max-height: calc(100vh - 11rem);
+  .button,
+  .toggle label {
+    min-height: 44px;
+  }
+
+  .toggle,
+  .layers__clear {
+    flex-basis: calc((100% - var(--toggle-gap) * 2) / 3);
+  }
+
+  .layers__find {
+    flex-basis: calc((100% - var(--toggle-gap) * 2) / 3 * 2 + var(--toggle-gap));
+  }
+
+  /* The strip becomes a carousel. It reaches the edges of the card, each
+     site is a little narrower than the strip so its neighbours peek in,
+     and scroll-snap stops every swipe on a card. */
+  .sites__strip {
+    margin: 0 -0.75rem;
+    padding: 0 0.875rem;
+    overscroll-behavior-x: contain;
+    scroll-padding: 0 0.875rem;
+    scroll-snap-type: x mandatory;
+  }
+
+  .site {
+    flex-basis: calc(100% - 3.4rem);
+    padding: 1rem 1.5rem 1rem 1rem;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .site:first-child {
+    scroll-snap-align: start;
+  }
+
+  .site:last-child {
+    scroll-snap-align: end;
+  }
+
+  .site__rank {
+    font-size: 4.2rem;
+  }
+
+  /* The edge of the strip fades out where more cards wait: on the right,
+     on the left, or on both sides. */
+  .sites__strip:has(.site.is-selected:not(:last-child)) {
+    mask-image: linear-gradient(to right, black calc(100% - 1.5rem), rgba(0, 0, 0, 0.1));
+  }
+
+  .sites__strip:has(.site.is-selected:not(:first-child)) {
+    mask-image: linear-gradient(to left, black calc(100% - 1.5rem), rgba(0, 0, 0, 0.1));
+  }
+
+  .sites__strip:has(.site.is-selected:not(:first-child):not(:last-child)) {
+    mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.1),
+      black 0.75rem,
+      black calc(100% - 0.75rem),
+      rgba(0, 0, 0, 0.1)
+    );
+  }
+
+  .sites__dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 0.75rem;
+    margin-top: 0.7rem;
+  }
+
+  .sites__dots:empty {
+    display: none;
   }
 
   .debug-hud,

@@ -19,3 +19,10 @@ export function layerLabel(datasetName) {
   }
   return capitalise(datasetName);
 }
+
+export function layerColour(datasetName) {
+  for (const layer of RESOURCES.layers) {
+    if (layer.datasetName === datasetName) return layer.colour;
+  }
+  return "white";
+}

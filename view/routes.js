@@ -71,7 +71,7 @@ function colourFor(layers, name) {
   return "white";
 }
 
-function clearRoutes(routeGroups) {
+export function clearRoutes(routeGroups) {
   while (routeGroups.lines.children.length > 0) {
     const line = routeGroups.lines.children[0];
     routeGroups.lines.remove(line);

@@ -1,6 +1,5 @@
 import { loadDataset } from "../data/datasetLoader.js";
 import { addLayerGrid, createOverlay, setLayerVisible } from "../view/overlay.js";
-import { drawResourceLegend } from "../view/legend.js";
 import { createToggle } from "../view/layerToggles.js";
 import { SUNLIGHT } from "../settings.js";
 
@@ -9,7 +8,6 @@ const LAYER_INDEX = 0;
 async function loadSunlight(state) {
   const grid = await loadDataset(SUNLIGHT.datasetName);
   addLayerGrid(state.overlay, LAYER_INDEX, grid, true);
-  drawResourceLegend(SUNLIGHT, grid);
   return grid;
 }
 

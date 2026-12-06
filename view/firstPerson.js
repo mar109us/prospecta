@@ -1,7 +1,6 @@
 import { FIRST_PERSON } from "../settings.js";
 import { distanceKm } from "../data/geo.js";
-import { lookRotation, toVector3, viewFromBase } from "./cameraView.js";
-import { flattenOnto, normalize } from "./spotOrbit.js";
+import { lookRotation, toVector3 } from "./cameraView.js";
 import { scenePositionToLatLon } from "./terrainMath.js";
 import { updateGround } from "./firstPersonGround.js";
 import { hideGroundPatch, updateGroundPatch } from "./groundPatch.js";
@@ -11,19 +10,8 @@ import { connectFirstPersonInput } from "./firstPersonInput.js";
 
 const MAX_FRAME_SECONDS = 0.1;
 
-function screenCentreStart(globe) {
-  let view = viewFromBase(globe.tilt);
-  if (globe.spotFocus) view = globe.spotFocus.view;
-  const up = normalize(view.point);
-  return {
-    up: up,
-    forward: flattenOnto(view.away, up),
-  };
-}
-
-function setButtonLabel(text) {
-  const button = document.getElementById("walk-button");
-  if (button) button.textContent = text;
+function setWalking(isWalking) {
+  document.body.classList.toggle("is-walking", isWalking);
 }
 
 function saveCamera(globe) {
@@ -32,6 +20,7 @@ function saveCamera(globe) {
     baseQuaternion: globe.tilt.baseCamera.quaternion.clone(),
     tiltDegrees: globe.tilt.degrees,
     pivotRadius: globe.tilt.pivotRadius,
+    spotFocus: globe.spotFocus,
     lens: {
       fov: globe.camera.fov,
       near: globe.camera.near,
@@ -92,7 +81,7 @@ function enterFirstPerson(globe, grid, start) {
     far: metresToScene(FIRST_PERSON.farKm * 1000),
   });
   enterGroundSun(globe);
-  setButtonLabel("exit");
+  setWalking(true);
   logWalker(globe.firstPerson);
 }
 
@@ -120,12 +109,12 @@ function exitFirstPerson(globe) {
   globe.tilt.pivotRadius = saved.pivotRadius;
   setLens(globe.camera, saved.lens);
   globe.firstPerson = null;
-  globe.spotFocus = null;
-  globe.controls.enabled = true;
+  globe.spotFocus = saved.spotFocus;
+  if (!globe.spotFocus) globe.controls.enabled = true;
   if (document.pointerLockElement) document.exitPointerLock();
   hideGroundPatch(globe);
   exitGroundSun(globe);
-  setButtonLabel("walk");
+  setWalking(false);
   logWalker(globe.firstPerson);
 }
 
@@ -154,26 +143,21 @@ export function updateFirstPerson(globe) {
   placeCamera(globe.camera, walker);
 }
 
-function toggleFirstPerson(globe, grid, button) {
+function handleExitClick(globe, button) {
   button.blur();
-  if (globe.firstPerson) {
-    exitFirstPerson(globe);
-    return;
-  }
-  enterFirstPerson(globe, grid, screenCentreStart(globe));
+  if (globe.firstPerson) exitFirstPerson(globe);
 }
 
 export function connectFirstPerson(globe, grid) {
-  const button = document.getElementById("walk-button");
+  const button = document.getElementById("walk-exit");
   if (!button) {
-    console.error('First person is off: no element with id "walk-button" in main.html.');
+    console.error('First person is off: no element with id "walk-exit" in main.html.');
     return;
   }
   if (!grid) {
-    button.title = "Walking needs the terrain, which did not load.";
+    console.warn("Walking is off because the terrain did not load.");
     return;
   }
-  button.disabled = false;
-  button.addEventListener("click", () => toggleFirstPerson(globe, grid, button));
+  button.addEventListener("click", () => handleExitClick(globe, button));
   connectFirstPersonInput(globe, logWalker);
 }

@@ -1,6 +1,5 @@
 import { loadDataset } from "../data/datasetLoader.js";
 import { addLayerGrid, createOverlay, setLayerVisible } from "../view/overlay.js";
-import { drawResourceLegend } from "../view/legend.js";
 import { createToggle } from "../view/layerToggles.js";
 import { partIndices } from "../data/layerParts.js";
 import { connectLayerDebug } from "../debug/logState.js";
@@ -10,7 +9,7 @@ function setLoadingLabel(layer, isLoading) {
   const label = document.getElementById(`${layer.datasetName}-label`);
   if (!label) return;
   if (isLoading) {
-    label.textContent = `${layer.label} (loading…)`;
+    label.textContent = `${layer.label}…`;
   } else {
     label.textContent = layer.label;
   }
@@ -24,7 +23,6 @@ async function loadLayer(state, index) {
     let hasEdgeFade = true;
     if (layer.hasEdgeFade === false) hasEdgeFade = false;
     addLayerGrid(state.overlay, index, grid, hasEdgeFade);
-    drawResourceLegend(layer, grid);
     state.loaded.resourceGrids[index] = grid;
     if (DEBUG.isEnabled) connectLayerDebug(layer, grid);
     return grid;

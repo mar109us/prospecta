@@ -15,9 +15,8 @@ import {
   connectClearButton,
   createToggle,
 } from "./view/layerToggles.js";
-import { buildResourceOptions, colourToggleRow } from "./view/resourcePanel.js";
-import { connectPanelToggle } from "./view/panelToggle.js";
-import { drawFlatLegend, drawSlopeLegend } from "./view/legend.js";
+import { buildResourceOptions, colourToggleRow } from "./view/layersCard.js";
+import { connectDock } from "./view/dock.js";
 import { createResourceLayers, resourceToggles } from "./app/resourceLayers.js";
 import { precompileMeshes } from "./view/overlay.js";
 import { connectLandingSearch } from "./app/search.js";
@@ -134,15 +133,21 @@ async function main() {
   }
 
   buildResourceOptions("resource-options", RESOURCE_LAYERS);
-  connectPanelToggle({
-    buttonId: "panel-toggle",
-    panelId: "resource-panel",
+  const dock = connectDock({
+    shellId: "shell",
+    cardIds: {
+      layers: "layers-card",
+      sites: "sites-card",
+    },
+    buttonIds: {
+      layers: "layers-button",
+      sites: "sites-button",
+    },
   });
+  if (!dock) return;
   colourToggleRow(FLAT_LAYER.toggleId, SLOPE.flatColour);
   colourToggleRow(SLOPE_DOTS_LAYER.toggleId, SLOPE.colours[SLOPE.colours.length - 1]);
   colourToggleRow(SUNLIGHT.toggleId, SUNLIGHT.colour);
-  drawFlatLegend("flat-legend");
-  drawSlopeLegend("slope-dots-legend");
 
   const globe = createGlobe(container);
   const loaded = {
@@ -199,7 +204,7 @@ async function main() {
   connectCategoryToggles(toggles);
   connectClearButton("clear-resources", toggles, "resources");
 
-  connectLandingSearch(globe, loaded, slopeOverlay);
+  connectLandingSearch(globe, loaded, slopeOverlay, dock);
 
   let resourceOverlay = null;
   if (resources) resourceOverlay = resources.overlay;
