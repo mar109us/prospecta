@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { levelLook, tileUvTransform } from "./detailMath.js";
+import { tileUvTransform } from "./detailMath.js";
 import { createTileGeometry, setMorph } from "./detailGeometry.js";
 import { addTileOverlays, removeTileOverlays } from "./detailOverlays.js";
 import { createTileMaterial } from "./detailShader.js";
@@ -69,15 +69,13 @@ export async function loadTile(globe, tile, context) {
   };
 }
 
-export function applyLevel(loadedTile, level) {
-  const look = levelLook(level);
+export function applyDetail(loadedTile, look) {
   loadedTile.mesh.visible = look.isVisible;
-  loadedTile.mesh.material.opacity = look.opacity;
-  setMorph(loadedTile.mesh.geometry, look.morph);
+  loadedTile.mesh.material.userData.detailAmount.value = look.detail;
+  setMorph(loadedTile.mesh.geometry, look.detail);
   for (const clone of loadedTile.overlayClones) {
-    clone.visible = look.isMasked;
+    clone.visible = look.isVisible;
   }
-  return look;
 }
 
 export function disposeTile(loadedTile) {

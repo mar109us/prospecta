@@ -14,6 +14,7 @@ const FRAGMENT_PARS = `
 uniform sampler2D detailShade;
 uniform sampler2D detailMask;
 uniform float featherDeg;
+uniform float detailAmount;
 uniform sampler2D coarseNormalMap;
 uniform vec2 coarseNormalScale;
 varying vec3 vCoarseNormal;
@@ -54,7 +55,7 @@ float tileLookWeight(vec2 uv) {
 
 const COLOUR_FRAGMENT = `
 #include <map_fragment>
-  float tileWeight = tileLookWeight(vMapUv);
+  float tileWeight = tileLookWeight(vMapUv) * detailAmount;
   float shade = texture2D(detailShade, vNormalMapUv).r * 2.0;
   diffuseColor.rgb *= mix(1.0, shade, tileWeight);
 `;
@@ -84,12 +85,16 @@ export function createTileMaterial(textures, surface) {
     normalMap: textures.normal,
     roughness: 1,
     transparent: true,
-    opacity: 0,
+    opacity: 1,
     polygonOffset: true,
     polygonOffsetFactor: -0.5,
     polygonOffsetUnits: -0.5,
   });
   material.normalScale.set(surface.normalStrength, surface.normalStrength);
+
+  material.userData.detailAmount = {
+    value: 0,
+  };
 
   let coarseNormalMap = surface.coarseNormalMap;
   if (!coarseNormalMap) coarseNormalMap = FLAT_NORMAL;
@@ -99,6 +104,7 @@ export function createTileMaterial(textures, surface) {
       value: textures.shade,
     };
     shader.uniforms.detailMask = surface.detailMask;
+    shader.uniforms.detailAmount = material.userData.detailAmount;
     shader.uniforms.featherDeg = {
       value: surface.featherDeg,
     };

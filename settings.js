@@ -112,16 +112,16 @@ export const MOON = {
 export const DETAIL = {
   isEnabled: true,
   folderUrl: "assets/detail",
-  maxAltitude: 0.3,
+  loadAltitude: 1.2,
+  blendStartAltitude: 1,
+  blendEndAltitude: 0.1,
   loadRadiusDeg: 8,
   maxTiles: 24,
   cacheTiles: 40,
   maxConcurrentLoads: 4,
-  updateIntervalMs: 300,
-  settleDeg: 0.5,
+  updateIntervalMs: 50,
   edgeBlendVertices: 8,
-  fadeMs: 800,
-  morphMs: 1200,
+  arrivalMs: 0,
   featherDeg: 1,
 };
 

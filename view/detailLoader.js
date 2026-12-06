@@ -1,9 +1,8 @@
 import * as THREE from "three";
-import { toUnitVector } from "../data/geo.js";
 import { DETAIL } from "../settings.js";
 import { setMaskTiles } from "./detailMask.js";
-import { angularDistanceDeg, lookPoint, stepLevel, wantedTiles } from "./detailMath.js";
-import { applyLevel, disposeTile, loadTile } from "./detailTile.js";
+import { lookPoint, stepArrival, tileLook, wantedTiles, zoomDetail } from "./detailMath.js";
+import { applyDetail, disposeTile, loadTile } from "./detailTile.js";
 import { scenePositionToLatLon } from "./terrainMath.js";
 
 const CAMERA_FORWARD = new THREE.Vector3(0, 0, -1);
@@ -23,14 +22,6 @@ function cameraLook(camera) {
   let point = lookPoint(camera.position, forward);
   if (!point) point = camera.position.clone().normalize();
   return scenePositionToLatLon(point.x, point.y, point.z);
-}
-
-function hasSettled(detail, look) {
-  const here = toUnitVector(look.lat, look.lon);
-  let hasMovedLittle = true;
-  if (detail.lastLook) hasMovedLittle = angularDistanceDeg(here, detail.lastLook) < DETAIL.settleDeg;
-  detail.lastLook = here;
-  return hasMovedLittle;
 }
 
 async function loadIntoCache(globe, detail, tile, entry) {
@@ -53,7 +44,7 @@ function startLoads(globe, detail, wanted) {
     const entry = {
       status: "loading",
       loaded: null,
-      level: 0,
+      arrival: 0,
     };
     detail.cache.set(tile.id, entry);
     loadIntoCache(globe, detail, tile, entry);
@@ -69,42 +60,43 @@ function markRecentlyUsed(detail, wantedIds) {
   }
 }
 
-function logMaskedTiles(detail, tileLooks) {
-  const masked = [];
+function logShownTiles(detail, tileLooks) {
+  let shownIds = "";
   for (const tileLook of tileLooks) {
-    if (tileLook.isMasked) masked.push(tileLook.tile);
+    shownIds += `${tileLook.tile.id} `;
   }
-  let maskedIds = "";
-  for (const tile of masked) {
-    maskedIds += `${tile.id} `;
-  }
-  if (maskedIds === detail.maskedIds) return;
-  detail.maskedIds = maskedIds;
-  console.table(masked);
+  if (shownIds === detail.shownIds) return;
+  detail.shownIds = shownIds;
+  console.table(tileLooks);
 }
 
 function animateTiles(globe, detail, deltaMs) {
-  const tileLooks = [];
+  const altitude = globe.camera.position.length() - 1;
+  const zoom = zoomDetail(altitude, DETAIL);
   let hasChanged = false;
+  if (zoom !== detail.lastZoom) hasChanged = true;
+  detail.lastZoom = zoom;
+
+  const tileLooks = [];
   for (const id of detail.cache.keys()) {
     const entry = detail.cache.get(id);
     if (!entry.loaded) continue;
-    let target = 0;
-    if (detail.wantedIds.includes(id)) target = 2;
-    const level = stepLevel(entry.level, target, deltaMs, DETAIL);
-    if (level !== entry.level) hasChanged = true;
-    entry.level = level;
-    const look = applyLevel(entry.loaded, level);
+    let isWanted = false;
+    if (detail.wantedIds.includes(id)) isWanted = true;
+    const arrival = stepArrival(entry.arrival, isWanted, deltaMs, DETAIL);
+    if (arrival !== entry.arrival) hasChanged = true;
+    entry.arrival = arrival;
+    const look = tileLook(arrival, zoom);
+    applyDetail(entry.loaded, look);
     if (!look.isVisible) continue;
     tileLooks.push({
       tile: entry.loaded.tile,
-      isMasked: look.isMasked,
-      opacity: look.opacity,
+      detail: look.detail,
     });
   }
   if (!hasChanged) return;
   setMaskTiles(globe.detailMask, tileLooks);
-  logMaskedTiles(detail, tileLooks);
+  logShownTiles(detail, tileLooks);
 }
 
 function evictOldTiles(detail, wantedIds) {
@@ -113,7 +105,7 @@ function evictOldTiles(detail, wantedIds) {
     const entry = detail.cache.get(id);
     if (wantedIds.includes(id)) continue;
     if (entry.status === "loading") continue;
-    if (entry.level > 0) continue;
+    if (entry.arrival > 0) continue;
     if (entry.loaded) disposeTile(entry.loaded);
     detail.cache.delete(id);
   }
@@ -129,10 +121,10 @@ function updateDetail(globe, detail) {
 
   let wanted = [];
   const altitude = globe.camera.position.length() - 1;
-  if (altitude < DETAIL.maxAltitude) {
+  if (altitude < DETAIL.loadAltitude) {
     const look = cameraLook(globe.camera);
     wanted = wantedTiles(detail.tiles, look.lat, look.lon, DETAIL);
-    if (hasSettled(detail, look)) startLoads(globe, detail, wanted);
+    startLoads(globe, detail, wanted);
   }
 
   const wantedIds = [];
@@ -155,9 +147,9 @@ export async function connectDetail(globe, context, onError) {
     loadingCount: 0,
     lastCheck: 0,
     lastFrame: performance.now(),
-    lastLook: null,
     wantedIds: [],
-    maskedIds: "",
+    shownIds: "",
+    lastZoom: -1,
   };
   globe.detail = detail;
   globe.frameCallbacks.push(() => updateDetail(globe, detail));

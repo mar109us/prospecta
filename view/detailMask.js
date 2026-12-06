@@ -53,12 +53,10 @@ export function useDetailMask(material) {
 export function setMaskTiles(mask, tileLooks) {
   mask.pixels.fill(0);
   for (const tileLook of tileLooks) {
-    let masked = 0;
-    if (tileLook.isMasked) masked = 255;
     for (const cell of maskCells(tileLook.tile)) {
       const index = (cell.row * COLUMNS + cell.column) * 4;
-      mask.pixels[index] = masked;
-      mask.pixels[index + 1] = Math.round(tileLook.opacity * 255);
+      mask.pixels[index] = 255;
+      mask.pixels[index + 1] = Math.round(tileLook.detail * 255);
     }
   }
   mask.texture.needsUpdate = true;

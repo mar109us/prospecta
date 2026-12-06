@@ -98,36 +98,30 @@ export function blendWeight(row, column, segments, blendVertices) {
   return Math.min(edgeDistance / blendVertices, 1);
 }
 
-export function stepLevel(level, target, deltaMs, timing) {
-  if (target > level) {
-    let end = 2;
-    let duration = timing.morphMs;
-    if (level < 1) {
-      end = 1;
-      duration = timing.fadeMs;
-    }
-    return Math.min(level + deltaMs / duration, end);
+export function stepArrival(arrival, isWanted, deltaMs, settings) {
+  if (settings.arrivalMs === 0) {
+    if (isWanted) return 1;
+    return 0;
   }
-
-  let end = 0;
-  let duration = timing.fadeMs;
-  if (level > 1) {
-    end = 1;
-    duration = timing.morphMs;
-  }
-  return Math.max(level - deltaMs / duration, end);
+  const step = deltaMs / settings.arrivalMs;
+  if (isWanted) return Math.min(arrival + step, 1);
+  return Math.max(arrival - step, 0);
 }
 
-export function levelLook(level) {
+export function zoomDetail(altitude, settings) {
+  if (altitude >= settings.blendStartAltitude) return 0;
+  if (altitude <= settings.blendEndAltitude) return 1;
+  const bandSize = Math.log(settings.blendStartAltitude) - Math.log(settings.blendEndAltitude);
+  return (Math.log(settings.blendStartAltitude) - Math.log(altitude)) / bandSize;
+}
+
+export function tileLook(arrival, zoom) {
+  const detail = easeInOut(arrival) * zoom;
   let isVisible = false;
-  if (level > 0) isVisible = true;
-  let isMasked = false;
-  if (level >= 1) isMasked = true;
+  if (detail > 0) isVisible = true;
   return {
     isVisible: isVisible,
-    isMasked: isMasked,
-    opacity: easeInOut(Math.min(level, 1)),
-    morph: easeInOut(Math.max(level - 1, 0)),
+    detail: detail,
   };
 }
 

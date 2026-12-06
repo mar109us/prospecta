@@ -1,14 +1,15 @@
 import {
   blendWeight,
-  levelLook,
   lookPoint,
   maskCells,
-  stepLevel,
+  stepArrival,
   tileDistanceDeg,
+  tileLook,
   tileLookWeight,
   tileUvTransform,
   wantedTiles,
   wrapDegrees,
+  zoomDetail,
 } from "../view/detailMath.js";
 
 function check(testName, isPassing) {
@@ -113,44 +114,63 @@ function testBlendIsZeroAtEdgeAndOneInside() {
   check("blend is 0 at the edge, 1 inside", atEdge === 0 && inside === 1 && halfway === 0.5);
 }
 
-function makeTiming() {
+function makeBlendSettings() {
   return {
-    fadeMs: 800,
-    morphMs: 1200,
+    blendStartAltitude: 1,
+    blendEndAltitude: 0.1,
+    arrivalMs: 1000,
   };
 }
 
-function testLevelFadesBeforeMorphing() {
-  const level = stepLevel(0, 2, 400, makeTiming());
-  check("fading in takes fadeMs per level", isClose(level, 0.5));
+function testZoomDetailIsZeroAboveBlendStart() {
+  check("zoom detail is 0 above blend start", zoomDetail(1.5, makeBlendSettings()) === 0);
 }
 
-function testLevelStopsAtOneBetweenPhases() {
-  const level = stepLevel(0.9, 2, 400, makeTiming());
-  check("level stops at 1 between fade and morph", level === 1);
+function testZoomDetailIsOneBelowBlendEnd() {
+  check("zoom detail is 1 below blend end", zoomDetail(0.05, makeBlendSettings()) === 1);
 }
 
-function testLevelReachesTwoAfterFadeAndMorph() {
-  let level = 0;
-  for (let frame = 0; frame < 125; frame++) {
-    level = stepLevel(level, 2, 16, makeTiming());
+function testZoomDetailIsHalfInTheMiddle() {
+  check("zoom detail is 0.5 at the log midpoint of the band", isClose(zoomDetail(Math.sqrt(0.1), makeBlendSettings()), 0.5));
+}
+
+function testEachWheelTickAddsTheSameDetail() {
+  const farStep = zoomDetail(0.8 * 0.9, makeBlendSettings()) - zoomDetail(0.8, makeBlendSettings());
+  const nearStep = zoomDetail(0.2 * 0.9, makeBlendSettings()) - zoomDetail(0.2, makeBlendSettings());
+  check("each wheel tick adds the same detail", isClose(farStep, nearStep));
+}
+
+function testArrivalReachesOneAfterArrivalMs() {
+  let arrival = 0;
+  for (let frame = 0; frame < 63; frame++) {
+    arrival = stepArrival(arrival, true, 16, makeBlendSettings());
   }
-  check("level reaches 2 after fade + morph (2 s)", level === 2);
+  check("arrival reaches 1 after arrivalMs", arrival === 1);
 }
 
-function testLevelGoesBackDown() {
-  const level = stepLevel(2, 0, 600, makeTiming());
-  check("leaving morphs back first", isClose(level, 1.5));
+function testArrivalFallsBackToZeroWhenNotWanted() {
+  const halfway = stepArrival(1, false, 500, makeBlendSettings());
+  const gone = stepArrival(halfway, false, 600, makeBlendSettings());
+  check("arrival falls back to 0 when not wanted", isClose(halfway, 0.5) && gone === 0);
 }
 
-function testLookAtLevelOneIsMaskedAndFlat() {
-  const look = levelLook(1);
-  check("level 1 is fully opaque, masked, not morphed", look.opacity === 1 && look.isMasked && look.morph === 0);
+function testArrivalIsInstantWhenArrivalMsIsZero() {
+  const settings = makeBlendSettings();
+  settings.arrivalMs = 0;
+  const arrived = stepArrival(0, true, 16, settings);
+  const gone = stepArrival(1, false, 16, settings);
+  check("arrival is instant when arrivalMs is 0", arrived === 1 && gone === 0);
 }
 
-function testLookAtZeroIsHidden() {
-  const look = levelLook(0);
-  check("level 0 is hidden and unmasked", !look.isVisible && !look.isMasked);
+function testLookIsHiddenAtZeroDetail() {
+  const zoomedOut = tileLook(1, 0);
+  const notArrived = tileLook(0, 1);
+  check("tile is hidden when zoomed out or not arrived", !zoomedOut.isVisible && !notArrived.isVisible);
+}
+
+function testLookCombinesArrivalAndZoom() {
+  const look = tileLook(1, 0.4);
+  check("arrived tile follows the zoom", look.isVisible && isClose(look.detail, 0.4));
 }
 
 function onlyCell(onColumn, onRow) {
@@ -216,12 +236,15 @@ testDistanceInsideTileIsZero();
 testDistanceWrapsAcross180();
 testWantedTilesAreNearestFirst();
 testBlendIsZeroAtEdgeAndOneInside();
-testLevelFadesBeforeMorphing();
-testLevelStopsAtOneBetweenPhases();
-testLevelReachesTwoAfterFadeAndMorph();
-testLevelGoesBackDown();
-testLookAtLevelOneIsMaskedAndFlat();
-testLookAtZeroIsHidden();
+testZoomDetailIsZeroAboveBlendStart();
+testZoomDetailIsOneBelowBlendEnd();
+testZoomDetailIsHalfInTheMiddle();
+testEachWheelTickAddsTheSameDetail();
+testArrivalReachesOneAfterArrivalMs();
+testArrivalFallsBackToZeroWhenNotWanted();
+testArrivalIsInstantWhenArrivalMsIsZero();
+testLookIsHiddenAtZeroDetail();
+testLookCombinesArrivalAndZoom();
 testFeatherIsCoarseAtEdgeNextToCoarse();
 testFeatherIsTileLookInTheMiddle();
 testNoFeatherBetweenTwoShownTiles();
