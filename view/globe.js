@@ -65,6 +65,12 @@ function createMoon(scene) {
    return moon;
 }
 
+function createOrbitOnly(scene) {
+   const orbitOnly = new THREE.Group();
+   scene.add(orbitOnly);
+   return orbitOnly;
+}
+
 function createControls(camera, renderer) {
    const controls = new OrbitControls(camera, renderer.domElement);
    controls.enableDamping = true;
@@ -123,6 +129,7 @@ export function createGlobe(container) {
    const renderer = createRenderer(container);
    const sunLight = createLights(scene, camera);
    const moon = createMoon(scene);
+   const orbitOnly = createOrbitOnly(scene);
    const detailMask = createDetailMask();
    applyMoonMask(moon.material, detailMask);
    const tilt = createTiltState(camera);
@@ -134,6 +141,7 @@ export function createGlobe(container) {
       renderer: renderer,
       sunLight: sunLight,
       moon: moon,
+      orbitOnly: orbitOnly,
       controls: controls,
       spotFocus: null,
       firstPerson: null,

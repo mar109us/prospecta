@@ -85,7 +85,7 @@ export function clearRoutes(routeGroups) {
 
 export function createRouteGroups(globe) {
   const lines = new THREE.Group();
-  globe.scene.add(lines);
+  globe.orbitOnly.add(lines);
 
   const labelLayer = document.createElement("div");
   labelLayer.className = "route-labels";

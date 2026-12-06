@@ -116,7 +116,7 @@ export function createSlopeOverlay(globe, grid) {
   const mesh = new THREE.Mesh(globe.moon.geometry, material);
   mesh.visible = false;
   mesh.renderOrder = 1;
-  globe.scene.add(mesh);
+  globe.orbitOnly.add(mesh);
 
   return {
     mesh: mesh,

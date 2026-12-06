@@ -64,7 +64,7 @@ export function updateMarkerVisibility(group, camera) {
 
 export function createMarkerGroup(globe) {
   const group = new THREE.Group();
-  globe.scene.add(group);
+  globe.orbitOnly.add(group);
   return group;
 }
 

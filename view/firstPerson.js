@@ -10,8 +10,10 @@ import { connectFirstPersonInput } from "./firstPersonInput.js";
 
 const MAX_FRAME_SECONDS = 0.1;
 
-function setWalking(isWalking) {
+function setWalking(globe, isWalking) {
   document.body.classList.toggle("is-walking", isWalking);
+  globe.orbitOnly.visible = !isWalking;
+  console.log(`Orbit-only drawings visible: ${globe.orbitOnly.visible}`);
 }
 
 function saveCamera(globe) {
@@ -81,7 +83,7 @@ function enterFirstPerson(globe, grid, start) {
     far: metresToScene(FIRST_PERSON.farKm * 1000),
   });
   enterGroundSun(globe);
-  setWalking(true);
+  setWalking(globe, true);
   logWalker(globe.firstPerson);
 }
 
@@ -114,7 +116,7 @@ function exitFirstPerson(globe) {
   if (document.pointerLockElement) document.exitPointerLock();
   hideGroundPatch(globe);
   exitGroundSun(globe);
-  setWalking(false);
+  setWalking(globe, false);
   logWalker(globe.firstPerson);
 }
 

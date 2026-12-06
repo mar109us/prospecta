@@ -82,7 +82,7 @@ function createChunk(globe, layers) {
 
   const mesh = new THREE.Mesh(globe.moon.geometry, material);
   mesh.visible = false;
-  globe.scene.add(mesh);
+  globe.orbitOnly.add(mesh);
 
   return {
     mesh: mesh,
