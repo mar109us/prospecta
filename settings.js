@@ -112,8 +112,8 @@ export const MOON = {
 export const DETAIL = {
   isEnabled: true,
   folderUrl: "assets/detail",
-  loadAltitude: 1.2,
-  blendStartAltitude: 1,
+  loadAltitude: 0.75,
+  blendStartAltitude: 0.7,
   blendEndAltitude: 0.1,
   loadRadiusDeg: 8,
   maxTiles: 24,
